@@ -33,12 +33,13 @@ final class PurlTests: XCTestCase {
 
     func testParse() {
     for caseObj in Self.parseTests {
+        print(caseObj.description, caseObj.input.value)
         if caseObj.expected_failure == true {
             XCTAssertThrowsError(try PackageURL(caseObj.input.value as! String))
         } else {
             if let inputStr = caseObj.input.value as? String,
                let result = try? PackageURL(inputStr) {
-                XCTAssertEqual(result.description, caseObj.expected_output?.value as? String)
+                XCTAssertEqual(result.canonicalized.description, caseObj.expected_output?.value as? String)
             } else {
                 XCTFail("Failed to parse input string")
             }
@@ -49,6 +50,7 @@ final class PurlTests: XCTestCase {
 // ---------- build tests ----------
 func testBuild() {
     for tc in Self.buildTests {
+        print(tc.description, tc.input.value)
         guard let dict = tc.input.value as? [String: Any] else {
             XCTFail("Invalid input dict")
             continue
@@ -64,9 +66,20 @@ func testBuild() {
         )
 
         if tc.expected_failure == true {
-            XCTAssertThrowsError(_ = p.description)
+            XCTAssertThrowsError(_ = p.canonicalized.description)
         } else {
-            XCTAssertEqual(p.description, tc.expected_output?.value as? String)
+            XCTAssertEqual(p.canonicalized.description, tc.expected_output?.value as? String)
+        }
+    }
+}
+
+func testFlattenedCases() {
+    for (filename, tc) in Self.flattenedCases {
+        print(tc.description, tc.input.value)
+        if tc.expected_failure == true {
+            XCTAssertThrowsError( try runTestCase(tc), "Expected failure in \(filename)" )
+        } else {
+            XCTAssertNoThrow( try runTestCase(tc), "Unexpected failure in \(filename)" )
         }
     }
 }
@@ -105,7 +118,7 @@ private func runTestCase(_ tc: PurlTestCase) throws {
             XCTFail("PackageURL returned nil")
             return
         }
-        XCTAssertEqual(purl.description, tc.expected_output?.value as? String)
+        XCTAssertEqual(purl.canonicalized.description, tc.expected_output?.value as? String)
 
     case "build":
         guard let dict = tc.input.value as? [String: Any] else {
@@ -121,7 +134,7 @@ private func runTestCase(_ tc: PurlTestCase) throws {
             qualifiers: dict["qualifiers"] as? [String : String],
             subpath: dict["subpath"] as? String
         )
-        XCTAssertEqual(purl.description, tc.expected_output?.value as? String)
+        XCTAssertEqual(purl.canonicalized.description, tc.expected_output?.value as? String)
 
     default:
         XCTFail("Unknown test type: \(tc.test_type)")

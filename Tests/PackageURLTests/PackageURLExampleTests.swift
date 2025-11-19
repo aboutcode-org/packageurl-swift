@@ -8,7 +8,7 @@ import PackageURL
 final class PackageURLExampleTests: XCTestCase {
     func testBitbucketExample() {
         let string = "pkg:bitbucket/birkenfeld/pygments-main@244fd47e07d1014f0aed9c"
-        let purl = PackageURL(string)
+        let purl = try! PackageURL(string)
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.scheme, "pkg")
         XCTAssertEqual(purl?.type, "bitbucket")
@@ -22,7 +22,7 @@ final class PackageURLExampleTests: XCTestCase {
 
     func testRubygemsExample() {
         let string = "pkg:gem/ruby-advisory-db-check@0.12.4"
-        let purl = PackageURL(string)
+        let purl = try! PackageURL(string)
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.scheme, "pkg")
         XCTAssertEqual(purl?.type, "gem")
@@ -36,7 +36,7 @@ final class PackageURLExampleTests: XCTestCase {
 
     func testGithubExample() {
         let string = "pkg:github/package-url/purl-spec@244fd47e07d1004f0aed9c"
-        let purl = PackageURL(string)
+        let purl = try! PackageURL(string)
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.scheme, "pkg")
         XCTAssertEqual(purl?.type, "github")
@@ -50,7 +50,7 @@ final class PackageURLExampleTests: XCTestCase {
 
     func testGoExample() {
         let string = "pkg:golang/google.golang.org/genproto#googleapis/api/annotations"
-        let purl = PackageURL(string)
+        let purl = try! PackageURL(string)
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.scheme, "pkg")
         XCTAssertEqual(purl?.type, "golang")
@@ -64,7 +64,7 @@ final class PackageURLExampleTests: XCTestCase {
 
     func testMavenExample() {
         let string = "pkg:maven/org.apache.xmlgraphics/batik-anim@1.9.1?packaging=sources"
-        let purl = PackageURL(string)
+        let purl = try! PackageURL(string)
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.scheme, "pkg")
         XCTAssertEqual(purl?.type, "maven")
@@ -80,7 +80,7 @@ final class PackageURLExampleTests: XCTestCase {
 
     func testNPMExample() {
         let string = "pkg:npm/foobar@12.3.1"
-        let purl = PackageURL(string)
+        let purl = try! PackageURL(string)
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.scheme, "pkg")
         XCTAssertEqual(purl?.type, "npm")
@@ -94,7 +94,7 @@ final class PackageURLExampleTests: XCTestCase {
 
     func testNuGetExample() {
         let string = "pkg:nuget/EnterpriseLibrary.Common@6.0.1304"
-        let purl = PackageURL(string)
+        let purl = try! PackageURL(string)
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.scheme, "pkg")
         XCTAssertEqual(purl?.type, "nuget")
@@ -108,7 +108,7 @@ final class PackageURLExampleTests: XCTestCase {
 
     func testPyPIExample() {
         let string = "pkg:pypi/django@1.11.1"
-        let purl = PackageURL(string)
+        let purl = try! PackageURL(string)
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.scheme, "pkg")
         XCTAssertEqual(purl?.type, "pypi")
@@ -122,7 +122,7 @@ final class PackageURLExampleTests: XCTestCase {
 
     func testRPMExample() {
         let string = "pkg:rpm/fedora/curl@7.50.3-1.fc25?arch=i386&distro=fedora-25"
-        let purl = PackageURL(string)
+        let purl = try! PackageURL(string)
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.scheme, "pkg")
         XCTAssertEqual(purl?.type, "rpm")
@@ -138,7 +138,7 @@ final class PackageURLExampleTests: XCTestCase {
 
     func testSwiftExample() {
         let string = "pkg:swift/apple/swift-argument-parser@0.4.3"
-        let purl = PackageURL(string)
+        let purl = try! PackageURL(string)
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.scheme, "pkg")
         XCTAssertEqual(purl?.type, "swift")

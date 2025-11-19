@@ -17,7 +17,7 @@ import Foundation
  */
 public struct PackageURL: Hashable {
     /// The URL scheme, which has a constant value of `"pkg"`.
-    public let scheme: String = "pkg"
+    public let scheme: String
 
     /// The package type or protocol, such as `"swift"`, `"npm"`, and `"github"`.
     public let type: String
@@ -54,6 +54,7 @@ public struct PackageURL: Hashable {
                 qualifiers: [String: String]? = nil,
                 subpath: String? = nil)
     {
+        self.scheme = "pkg"
         self.type = type
         self.namespace = namespace
         self.name = name
@@ -74,7 +75,7 @@ public struct PackageURL: Hashable {
 
 // MARK: - LosslessStringConvertible
 
-extension PackageURL: LosslessStringConvertible {
+extension PackageURL {
     /**
      Creates a new package URL from a string representation.
 
@@ -84,9 +85,9 @@ extension PackageURL: LosslessStringConvertible {
      - Remark: Package URLs are parsed according to the instructions provided at
                [PURL-SPECIFICATION.rst](https://github.com/package-url/purl-spec/blob/0b1559f76b79829e789c4f20e6d832c7314762c5/PURL-SPECIFICATION.rst#how-to-parse-a-purl-string-in-its-components).
      */
-    public init?(_ string: String) {
+    public init?(_ string: String) throws{
         var string = string[...]
-
+        self.scheme = "pkg"
         /*
          Split the purl string once from right on '#'
          - The left side is the remainder
@@ -180,9 +181,23 @@ extension PackageURL: LosslessStringConvertible {
         string = string.drop(while: { $0 == "/" })
         if let typeDelimiterIndex = string.firstIndex(of: "/") {
             let (type, remainder) = string.split(at: typeDelimiterIndex)
-            self.type = type.lowercased()
 
+            // Allowed chars: ASCII letters, digits, '.', '-', '_'
+            let validChars = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_")
+
+            // Validate characters
+            if type.unicodeScalars.contains(where: { !validChars.contains($0) }) {
+                throw PurlError.invalidType("purl type must be composed only of ASCII letters, digits, period, dash, underscore: '\(type)'")
+            }
+
+            // Validate first character is not numeric
+            if let first = type.first, first.isNumber {
+                throw PurlError.invalidType("purl type cannot start with a number: '\(type)'")
+            }
+
+            self.type = type.lowercased()
             string = remainder
+
         } else {
             return nil
         }
@@ -398,11 +413,14 @@ extension PackageURL: Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let string = try container.decode(String.self)
-        guard let purl = PackageURL(string) else {
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "invalid package url")
+        guard let purl = try? PackageURL(string) else {
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "invalid package url"
+            )
         }
 
-        self.init(purl)
+        self = purl
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -415,8 +433,15 @@ extension PackageURL: Codable {
 
 extension PackageURL: ExpressibleByStringLiteral {
     public init(stringLiteral value: String) {
-        let purl = PackageURL(value)!
-        self.init(purl)
+        do {
+            // unwrap optional
+            guard let purl = try PackageURL(value) else {
+                fatalError("Invalid package URL literal: \(value)")
+            }
+            self = purl
+        } catch {
+            fatalError("Invalid package URL literal: \(error)")
+        }
     }
 }
 
