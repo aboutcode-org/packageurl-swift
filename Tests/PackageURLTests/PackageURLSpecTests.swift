@@ -29,6 +29,8 @@ final class PurlTests: XCTestCase {
 
         flattenedCases = TestLoader
             .loadSpecDirectory(url: specDir)
+
+        print("Loaded \(parseTests.count) parse tests, \(buildTests.count) build tests, and \(flattenedCases.count) typed tests.")
     }
 
     func testParse() {
@@ -90,7 +92,7 @@ private func runTestCase(_ tc: PurlTestCase) throws {
 
     case "parse":
         guard let inputStr = tc.input.value as? String,
-              let purl = try? PackageURL(inputStr) else {
+              let purl = try? PackageURL(inputStr)?.canonicalized else {
             XCTFail("PackageURL returned nil")
             return
         }

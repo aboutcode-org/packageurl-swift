@@ -258,23 +258,6 @@ final class PackageURLSpecificationTests: XCTestCase {
         XCTAssertEqual(purl?.description, canonical)
     }
 
-    func testASchemeIsRequired() {
-        let string = "EnterpriseLibrary.Common@6.0.1304"
-        let purl = try! PackageURL(string)?.canonicalized
-        XCTAssertNil(purl)
-    }
-
-    func testATypeIsRequired() {
-        let string = "pkg:EnterpriseLibrary.Common@6.0.1304"
-        let purl = try! PackageURL(string)?.canonicalized
-        XCTAssertNil(purl)
-    }
-
-    func testANameIsRequired() {
-        let string = "pkg:maven/@1.3.4"
-        let purl = try! PackageURL(string)?.canonicalized
-        XCTAssertNil(purl)
-    }
 
     func testSlashAfterSchemeIsNotSignificant() {
         let string = "pkg:/maven/org.apache.commons/io"

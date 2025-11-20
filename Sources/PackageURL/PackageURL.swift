@@ -86,8 +86,28 @@ extension PackageURL {
                [PURL-SPECIFICATION.rst](https://github.com/package-url/purl-spec/blob/0b1559f76b79829e789c4f20e6d832c7314762c5/PURL-SPECIFICATION.rst#how-to-parse-a-purl-string-in-its-components).
      */
     public init?(_ string: String) throws{
+        let input = string
         var string = string[...]
-        self.scheme = "pkg"
+
+        let scheme: String
+        let sep: String
+        let remainder: String
+
+        if let range = input.range(of: ":") {
+            scheme = String(input[..<range.lowerBound])
+            sep = ":"
+            remainder = String(input[range.upperBound...])
+        } else {
+            scheme = input
+            sep = ""
+            remainder = ""
+        }
+
+        if sep.isEmpty || scheme != "pkg" {
+            throw PurlError.invalidScheme("purl scheme must be 'pkg': '\(scheme)'")
+        }
+
+        self.scheme = scheme
         /*
          Split the purl string once from right on '#'
          - The left side is the remainder
@@ -199,7 +219,7 @@ extension PackageURL {
             string = remainder
 
         } else {
-            return nil
+            throw PurlError.invalidType("purl type is missing")
         }
 
         /*
