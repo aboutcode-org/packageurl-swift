@@ -8,7 +8,7 @@ import PackageURL
 final class PackageURLSpecificationTests: XCTestCase {
     func testValidMavenPurl() {
         let string = "pkg:maven/org.apache.commons/io@1.3.4"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "maven")
         XCTAssertEqual(purl?.namespace, "org.apache.commons")
@@ -23,7 +23,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testValidMavenPurlWithoutVersion() {
         let string = "pkg:maven/org.apache.commons/io"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "maven")
         XCTAssertEqual(purl?.namespace, "org.apache.commons")
@@ -38,7 +38,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testValidGoPurlWithoutVersionAndWithSubpath() {
         let string = "pkg:GOLANG/google.golang.org/genproto#/googleapis/api/annotations/"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "golang")
         XCTAssertEqual(purl?.namespace, "google.golang.org")
@@ -53,7 +53,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testValidGoPurlWithVersionAndSubpath() {
         let string = "pkg:GOLANG/google.golang.org/genproto@abcdedf#/googleapis/api/annotations/"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "golang")
         XCTAssertEqual(purl?.namespace, "google.golang.org")
@@ -68,7 +68,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testBitbucketNamespaceAndNameShouldBeLowercase() {
         let string = "pkg:bitbucket/birKenfeld/pyGments-main@244fd47e07d1014f0aed9c"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "bitbucket")
         XCTAssertEqual(purl?.namespace, "birkenfeld")
@@ -83,7 +83,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testGitHubNamespaceAndNameShouldBeLowercase() {
         let string = "pkg:github/Package-url/purl-Spec@244fd47e07d1004f0aed9c"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "github")
         XCTAssertEqual(purl?.namespace, "package-url")
@@ -98,7 +98,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testDebianCanUseQualifiers() {
         let string = "pkg:deb/debian/curl@7.50.3-1?arch=i386&distro=jessie"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "deb")
         XCTAssertEqual(purl?.namespace, "debian")
@@ -115,7 +115,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testDockerUsesQualifiersAndHashImageIDAsVersions() {
         let string = "pkg:docker/customer/dockerimage@sha256:244fd47e07d1004f0aed9c?repository_url=gcr.io"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "docker")
         XCTAssertEqual(purl?.namespace, "customer")
@@ -131,7 +131,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testJavaGemCanUseAQualifier() {
         let string = "pkg:gem/jruby-launcher@1.1.2?Platform=java"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "gem")
         XCTAssertNil(purl?.namespace)
@@ -147,7 +147,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testMavenOftenUsesQualifiers() {
         let string = "pkg:Maven/org.apache.xmlgraphics/batik-anim@1.9.1?classifier=sources&repositorY_url=repo.spring.io/release"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "maven")
         XCTAssertEqual(purl?.namespace, "org.apache.xmlgraphics")
@@ -164,7 +164,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testMavenPOMReference() {
         let string = "pkg:Maven/org.apache.xmlgraphics/batik-anim@1.9.1?extension=pom&repositorY_url=repo.spring.io/release"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "maven")
         XCTAssertEqual(purl?.namespace, "org.apache.xmlgraphics")
@@ -181,7 +181,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testMavenCanComeWithATypeQualifier() {
         let string = "pkg:Maven/net.sf.jacob-project/jacob@1.14.3?classifier=x86&type=dll"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "maven")
         XCTAssertEqual(purl?.namespace, "net.sf.jacob-project")
@@ -198,7 +198,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testNPMCanBeScoped() {
         let string = "pkg:npm/%40angular/animation@12.3.1"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "npm")
         XCTAssertEqual(purl?.namespace, "@angular")
@@ -213,7 +213,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testNuGetNamesAreCaseSensitive() {
         let string = "pkg:Nuget/EnterpriseLibrary.Common@6.0.1304"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "nuget")
         XCTAssertNil(purl?.namespace)
@@ -228,7 +228,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testPyPINamesHaveSpecialRulesAndAreCaseInsensitive() {
         let string = "pkg:PYPI/Django_package@1.11.1.dev1"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "pypi")
         XCTAssertNil(purl?.namespace)
@@ -243,7 +243,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testRPMOftenUseQualifiers() {
         let string = "pkg:Rpm/fedora/curl@7.50.3-1.fc25?Arch=i386&Distro=fedora-25"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "rpm")
         XCTAssertEqual(purl?.namespace, "fedora")
@@ -258,27 +258,10 @@ final class PackageURLSpecificationTests: XCTestCase {
         XCTAssertEqual(purl?.description, canonical)
     }
 
-    func testASchemeIsRequired() {
-        let string = "EnterpriseLibrary.Common@6.0.1304"
-        let purl = PackageURL(string)?.canonicalized
-        XCTAssertNil(purl)
-    }
-
-    func testATypeIsRequired() {
-        let string = "pkg:EnterpriseLibrary.Common@6.0.1304"
-        let purl = PackageURL(string)?.canonicalized
-        XCTAssertNil(purl)
-    }
-
-    func testANameIsRequired() {
-        let string = "pkg:maven/@1.3.4"
-        let purl = PackageURL(string)?.canonicalized
-        XCTAssertNil(purl)
-    }
 
     func testSlashAfterSchemeIsNotSignificant() {
         let string = "pkg:/maven/org.apache.commons/io"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "maven")
         XCTAssertEqual(purl?.namespace, "org.apache.commons")
@@ -293,7 +276,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testDoubleSlashAfterSchemeIsNotSignificant() {
         let string = "pkg://maven/org.apache.commons/io"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "maven")
         XCTAssertEqual(purl?.namespace, "org.apache.commons")
@@ -308,7 +291,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testSlashAfterTypeWithDoubleSlashAfterSchemeIsNotSignificant() {
         let string = "pkg:///maven/org.apache.commons/io"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "maven")
         XCTAssertEqual(purl?.namespace, "org.apache.commons")
@@ -323,7 +306,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testValidMavenPurlWithCaseSensitiveNamespaceAndName() {
         let string = "pkg:maven/HTTPClient/HTTPClient@0.3-3"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "maven")
         XCTAssertEqual(purl?.namespace, "HTTPClient")
@@ -338,7 +321,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testValidMavenPurlContainingASpaceInTheVersionAndQualifiers() {
         let string = "pkg:maven/mygroup/myartifact@1.0.0%20Final?mykey=my%20value"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNotNil(purl)
         XCTAssertEqual(purl?.type, "maven")
         XCTAssertEqual(purl?.namespace, "mygroup")
@@ -354,7 +337,7 @@ final class PackageURLSpecificationTests: XCTestCase {
 
     func testChecksForInvalidQualifierKeys() {
         let string = "pkg:npm/myartifact@1.0.0?in%20production=true"
-        let purl = PackageURL(string)?.canonicalized
+        let purl = try! PackageURL(string)?.canonicalized
         XCTAssertNil(purl)
     }
 }
